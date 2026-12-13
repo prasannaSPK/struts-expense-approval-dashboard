@@ -7,7 +7,7 @@
 ![Jakarta EE](https://img.shields.io/badge/Jakarta%20Servlet-6.0-informational)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-336791?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-multi--stage-2496ED?logo=docker&logoColor=white)
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
+[![CI](https://github.com/prasannaSPK/struts-expense-approval-dashboard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/prasannaSPK/struts-expense-approval-dashboard/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/tests-56%20passing-brightgreen)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
@@ -295,6 +295,13 @@ The seed also contains 11 expenses: 5 pending, 4 approved and 2 rejected, spread
 
 ## 9. How to run
 
+### Get the code
+
+```bash
+git clone https://github.com/prasannaSPK/struts-expense-approval-dashboard.git
+cd struts-expense-approval-dashboard
+```
+
 ### Option A: Docker Compose (app + PostgreSQL)
 
 ```bash
@@ -482,14 +489,14 @@ Both requests pass validation, but the DB runs `UPDATE … WHERE id=? AND status
 
 **Manual end-to-end checks performed** (curl + a real browser on the running app): login/logout, invalid then valid submit, replayed token → 409, URL tampering → 403/404, manager approve/reject, reject without a comment, a double review → friendly message, the health endpoint, and direct JSP access → 404.
 
-**CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) starts a Postgres service, runs `mvn -B verify` with the DAO tests enabled, uploads the test reports, and builds the Docker image. *(The workflow has not been run yet because the repo hasn't been pushed.)*
+**CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) starts a Postgres service, runs `mvn -B verify` with the DAO tests enabled, uploads the test reports, and builds the Docker image. Status: see the CI badge at the top of this README and the [Actions tab](https://github.com/prasannaSPK/struts-expense-approval-dashboard/actions).
 
 ---
 
 ## 14. Project structure
 
 ```
-struts_expense_dashboard/
+struts-expense-approval-dashboard/
 ├── pom.xml                         # Struts 7.5.1, Jakarta 6, Jetty 12 plugin, test deps
 ├── Dockerfile                      # multi-stage: Maven build → Tomcat 11 / JRE 21 (non-root)
 ├── docker-compose.yml              # app + postgres:16
@@ -534,7 +541,7 @@ struts_expense_dashboard/
 
 ## 15. Known limitations & next improvements
 
-- **Not verified here:** `docker compose up` and the Docker image build (Docker was unavailable in the build environment). The GitHub Actions workflow has not run yet.
+- **Not verified here:** `docker compose up` and the Docker image build (Docker was unavailable in the build environment). See the [Actions tab](https://github.com/prasannaSPK/struts-expense-approval-dashboard/actions) for the GitHub Actions results.
 - No receipt upload yet. The next step is the Struts 7 action-based file upload (`UploadedFilesAware`) with size and type limits and S3 storage.
 - Single manager and single team. Next: teams/departments, manager → team mapping, and approval thresholds (a second approver above $X).
 - Users are seeded, so there is no registration or password reset. In a real company: SSO (OIDC/SAML) through a filter or Spring Security.

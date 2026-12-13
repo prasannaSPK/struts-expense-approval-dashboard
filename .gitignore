@@ -6,3 +6,14 @@ target/
 *.iml
 .vscode/
 .DS_Store
+.abacus.donotdelete
+*.war
+*.swp
+.classpath
+.project
+.settings/
+out/
+build/
+logs/
+.env.*
+!.env.example

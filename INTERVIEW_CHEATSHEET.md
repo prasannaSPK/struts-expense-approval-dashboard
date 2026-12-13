@@ -37,4 +37,4 @@
 6. Show `struts.xml` → interceptor → action → service → DAO → test.
 
 ## Honest limits (say them before they ask)
-Synthetic data and seeded users (no SSO or password reset), no receipt upload yet (next: Struts 7 `UploadedFilesAware` + S3), a single team and approval level, no rate limiting. The Docker files and the CI workflow were written but not run in the build environment.
+Synthetic data and seeded users (no SSO or password reset), no receipt upload yet (next: Struts 7 `UploadedFilesAware` + S3), a single team and approval level, no rate limiting. The Docker files were written but not run in the original build environment (CI builds the image on GitHub Actions).
