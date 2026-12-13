@@ -26,9 +26,9 @@
                 </s:form>
             </div>
         </div>
-        <div class="card border-warning mt-3 shadow-sm">
+        <div class="card mt-3 shadow-sm">
             <div class="card-body small">
-                <div class="fw-semibold mb-2"><i class="bi bi-cone-striped me-1"></i>Demo accounts &mdash; <span class="text-danger">demo only, synthetic data</span></div>
+                <div class="fw-semibold mb-2"><i class="bi bi-people me-1"></i>Sample accounts <span class="text-muted fw-normal">(local seed data)</span></div>
                 <table class="table table-sm mb-0">
                     <thead><tr><th>Role</th><th>Username</th><th>Password</th></tr></thead>
                     <tbody>

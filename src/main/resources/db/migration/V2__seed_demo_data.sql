@@ -1,4 +1,4 @@
--- SYNTHETIC DEMO DATA ONLY. Demo passwords (documented in README):
+-- Sample seed data for local development. Seeded logins:
 --   alice / Alice@2026 (EMPLOYEE), bob / Bob@2026 (EMPLOYEE), maria / Maria@2026 (MANAGER)
 -- Hashes are BCrypt ($2a$, cost 10). Change or remove these users before any real deployment.
 
@@ -7,7 +7,7 @@ INSERT INTO users (username, password_hash, full_name, email, role) VALUES
  ('bob',   '$2a$10$jjYFf0jlH7WFGPLUKKmwOev2O5mV1eRh.Qb0fQpH7gNjnU/gMPGyi', 'Bob Martinez',  'bob@example.com',   'EMPLOYEE'),
  ('maria', '$2a$10$8hL3iRdE95o.gXWKXxMvuOIiesf/kFylhYe1o.r321kzaUzqXqUhq', 'Maria Chen',    'maria@example.com', 'MANAGER');
 
--- Dates are relative to the migration run so the demo always looks recent.
+-- Dates are relative to the migration run so the sample data always looks recent.
 INSERT INTO expenses (employee_id, title, category, amount, expense_date, description, status, submitted_at, reviewed_by, reviewed_at, review_comment)
 SELECT u.id, v.title, v.category, v.amount, CURRENT_DATE - v.days_ago, v.description, v.status,
        now() - make_interval(days => v.days_ago - 1),

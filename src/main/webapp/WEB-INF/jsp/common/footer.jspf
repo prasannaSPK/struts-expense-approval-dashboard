@@ -1,7 +1,7 @@
 </main>
 <footer class="border-top bg-white py-3 mt-auto">
     <div class="container small text-muted d-flex justify-content-between flex-wrap gap-2">
-        <span>Expense Approval Dashboard &middot; Apache Struts 7 portfolio project &middot; synthetic demo data</span>
+        <span>Expense Approval Dashboard &middot; v1.0</span>
         <a class="text-muted" href="<s:url value='/health'/>">health</a>
     </div>
 </footer>

@@ -11,7 +11,7 @@
     <!-- Struts 7 front controller (subclass only adds env-driven devMode). -->
     <filter>
         <filter-name>struts2</filter-name>
-        <filter-class>com.portfolio.expense.config.EnvAwareStrutsFilter</filter-class>
+        <filter-class>com.spk.expense.config.EnvAwareStrutsFilter</filter-class>
     </filter>
     <filter-mapping>
         <filter-name>struts2</filter-name>

@@ -1,5 +1,5 @@
 # One-command local stack:  cp .env.example .env && docker compose up --build
-# App: http://localhost:8080   (demo users are listed in README)
+# App: http://localhost:8080   (sample users are listed in README)
 services:
   db:
     image: postgres:16-alpine
