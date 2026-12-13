@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE validators PUBLIC
+        "-//Apache Struts//XWork Validator 1.0.3//EN"
+        "https://struts.apache.org/dtds/xwork-validator-1.0.3.dtd">
+<!--
+  Declarative field validation for SubmitExpenseAction (runs via the "validation" interceptor).
+  Cross-field / business rules (category limit, future date, max age) live in SubmitExpenseAction#validate().
+-->
+<validators>
+    <field name="title">
+        <field-validator type="requiredstring">
+            <message key="expense.title.required"/>
+        </field-validator>
+        <field-validator type="stringlength">
+            <param name="minLength">3</param>
+            <param name="maxLength">120</param>
+            <message key="expense.title.length"/>
+        </field-validator>
+    </field>
+
+    <field name="category">
+        <field-validator type="requiredstring">
+            <message key="expense.category.required"/>
+        </field-validator>
+    </field>
+    <!-- amount: "required" is checked in validate() so it does not duplicate a type-conversion error -->
+
+    <field name="expenseDate">
+        <field-validator type="requiredstring" short-circuit="true">
+            <message key="expense.date.required"/>
+        </field-validator>
+        <field-validator type="regex">
+            <param name="regex"><![CDATA[^\d{4}-\d{2}-\d{2}$]]></param>
+            <message key="expense.date.invalid"/>
+        </field-validator>
+    </field>
+
+    <field name="description">
+        <field-validator type="stringlength">
+            <param name="maxLength">1000</param>
+            <message key="expense.description.length"/>
+        </field-validator>
+    </field>
+</validators>

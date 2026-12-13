@@ -1,0 +1,1 @@
+<span class="badge rounded-pill text-bg-<s:property value='statusBadgeClass'/>"><s:property value="statusLabel"/></span>

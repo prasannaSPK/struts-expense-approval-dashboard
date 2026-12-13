@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 7.5//EN"
+        "https://struts.apache.org/dtds/struts-7.5.dtd">
+<!--
+  Expense Approval Dashboard - Struts 7 configuration.
+  Mappings are explicit (no Convention plugin) so every URL -> Action -> Result is visible here.
+
+  URL map
+    /                       -> home (redirects by role)
+    /health                 -> JSON health check (public)
+    /auth/login             -> login form          /auth/authenticate -> POST credentials
+    /auth/logout            -> POST logout
+    /employee/*             -> EMPLOYEE role only  (employeeStack)
+    /manager/*              -> MANAGER role only   (managerStack)
+-->
+<struts>
+
+    <!-- ===================== Framework constants (secure defaults) ===================== -->
+    <!-- devMode is false here; EnvAwareStrutsFilter can override it with STRUTS_DEV_MODE=true for local debugging. -->
+    <constant name="struts.devMode" value="false"/>
+    <constant name="struts.enable.DynamicMethodInvocation" value="false"/>
+    <constant name="struts.custom.i18n.resources" value="messages"/>
+    <constant name="struts.ui.theme" value="simple"/>
+    <constant name="struts.i18n.encoding" value="UTF-8"/>
+    <!-- Clean URLs: /employee/dashboard (".action" still works too) -->
+    <constant name="struts.action.extension" value="action,,"/>
+    <!-- Static assets are served by the container, not by Struts -->
+    <constant name="struts.action.excludePattern" value="/assets/.*,/favicon\.ico"/>
+    <!-- Struts 7: OGNL allowlist is ON by default. We keep it on and explicitly allow only our model package. -->
+    <constant name="struts.allowlist.enable" value="true"/>
+    <constant name="struts.allowlist.packageNames" value="com.portfolio.expense.model"/>
+    <!-- Struts 7: only setters annotated with @StrutsParameter receive request parameters. -->
+    <constant name="struts.parameters.requireAnnotations" value="true"/>
+    <!-- No file uploads in this app: keep multipart small -->
+    <constant name="struts.multipart.maxSize" value="1048576"/>
+
+    <!-- ===================== Abstract base package: interceptors, stacks, global results ===================== -->
+    <package name="app-base" extends="struts-default" abstract="true">
+
+        <interceptors>
+            <interceptor name="authentication" class="com.portfolio.expense.web.interceptor.AuthenticationInterceptor"/>
+            <interceptor name="role" class="com.portfolio.expense.web.interceptor.RoleInterceptor"/>
+
+            <!-- Public pages: flash messages across redirects (store, AUTOMATIC = on redirect results) + the standard stack -->
+            <interceptor-stack name="publicStack">
+                <interceptor-ref name="store">
+                    <param name="operationMode">AUTOMATIC</param>
+                </interceptor-ref>
+                <interceptor-ref name="defaultStack">
+                    <param name="exception.logEnabled">true</param>
+                    <param name="exception.logLevel">WARN</param>
+                </interceptor-ref>
+            </interceptor-stack>
+
+            <!-- EMPLOYEE area: authN -> role check -> flash -> defaultStack (params, validation, workflow...) -->
+            <interceptor-stack name="employeeStack">
+                <interceptor-ref name="authentication"/>
+                <interceptor-ref name="role">
+                    <param name="allowedRoles">EMPLOYEE</param>
+                </interceptor-ref>
+                <interceptor-ref name="publicStack"/>
+            </interceptor-stack>
+
+            <!-- MANAGER area -->
+            <interceptor-stack name="managerStack">
+                <interceptor-ref name="authentication"/>
+                <interceptor-ref name="role">
+                    <param name="allowedRoles">MANAGER</param>
+                </interceptor-ref>
+                <interceptor-ref name="publicStack"/>
+            </interceptor-stack>
+
+            <!-- State-changing forms: same as above + synchronizer token (double-submit / CSRF protection).
+                 The token is checked BEFORE params/validation so a forged or replayed POST never reaches the action. -->
+            <interceptor-stack name="employeeFormStack">
+                <interceptor-ref name="authentication"/>
+                <interceptor-ref name="role">
+                    <param name="allowedRoles">EMPLOYEE</param>
+                </interceptor-ref>
+                <interceptor-ref name="token"/>
+                <interceptor-ref name="publicStack"/>
+            </interceptor-stack>
+
+            <interceptor-stack name="managerFormStack">
+                <interceptor-ref name="authentication"/>
+                <interceptor-ref name="role">
+                    <param name="allowedRoles">MANAGER</param>
+                </interceptor-ref>
+                <interceptor-ref name="token"/>
+                <interceptor-ref name="publicStack"/>
+            </interceptor-stack>
+        </interceptors>
+
+        <default-interceptor-ref name="publicStack"/>
+
+        <global-results>
+            <result name="login" type="redirectAction">
+                <param name="namespace">/auth</param>
+                <param name="actionName">login</param>
+            </result>
+            <result name="forbidden">/WEB-INF/jsp/error/403.jsp</result>
+            <result name="notFound">/WEB-INF/jsp/error/404.jsp</result>
+            <result name="error">/WEB-INF/jsp/error/500.jsp</result>
+            <result name="invalid.token">/WEB-INF/jsp/error/invalid-token.jsp</result>
+            <result name="bad-request">/WEB-INF/jsp/error/400.jsp</result>
+        </global-results>
+
+        <!-- Exceptions are translated to friendly pages by the "exception" interceptor; never a stack trace. -->
+        <global-exception-mappings>
+            <exception-mapping exception="com.portfolio.expense.service.AccessDeniedException" result="forbidden"/>
+            <exception-mapping exception="com.portfolio.expense.service.NotFoundException" result="notFound"/>
+            <exception-mapping exception="java.lang.Exception" result="error"/>
+        </global-exception-mappings>
+    </package>
+
+    <!-- ===================== Root namespace: home + health ===================== -->
+    <package name="root" namespace="/" extends="app-base">
+        <default-action-ref name="home"/>
+
+        <action name="home" class="com.portfolio.expense.web.action.ops.HomeAction">
+            <result name="employee" type="redirectAction">
+                <param name="namespace">/employee</param>
+                <param name="actionName">dashboard</param>
+            </result>
+            <result name="manager" type="redirectAction">
+                <param name="namespace">/manager</param>
+                <param name="actionName">dashboard</param>
+            </result>
+        </action>
+
+        <action name="health" class="com.portfolio.expense.web.action.ops.HealthAction">
+            <interceptor-ref name="defaultStack"/>
+            <result type="stream">
+                <param name="contentType">application/json</param>
+                <param name="inputName">inputStream</param>
+            </result>
+        </action>
+    </package>
+
+    <!-- ===================== /auth ===================== -->
+    <package name="auth" namespace="/auth" extends="app-base">
+        <global-results>
+            <result name="employee" type="redirectAction">
+                <param name="namespace">/employee</param>
+                <param name="actionName">dashboard</param>
+            </result>
+            <result name="manager" type="redirectAction">
+                <param name="namespace">/manager</param>
+                <param name="actionName">dashboard</param>
+            </result>
+        </global-results>
+
+        <!-- GET: show form (method="input" skips validation) -->
+        <action name="login" class="com.portfolio.expense.web.action.auth.LoginAction" method="input">
+            <result name="input">/WEB-INF/jsp/auth/login.jsp</result>
+        </action>
+
+        <!-- POST: LoginAction-validation.xml runs first; failures go back to "input" -->
+        <action name="authenticate" class="com.portfolio.expense.web.action.auth.LoginAction">
+            <result name="input">/WEB-INF/jsp/auth/login.jsp</result>
+        </action>
+
+        <action name="logout" class="com.portfolio.expense.web.action.auth.LogoutAction">
+            <result type="redirectAction">
+                <param name="actionName">login</param>
+                <param name="loggedOut">true</param>
+            </result>
+        </action>
+    </package>
+
+    <!-- ===================== /employee (EMPLOYEE role) ===================== -->
+    <package name="employee" namespace="/employee" extends="app-base">
+        <default-interceptor-ref name="employeeStack"/>
+
+        <action name="dashboard" class="com.portfolio.expense.web.action.employee.EmployeeDashboardAction">
+            <result>/WEB-INF/jsp/employee/dashboard.jsp</result>
+        </action>
+
+        <action name="expenses" class="com.portfolio.expense.web.action.employee.MyExpensesAction">
+            <result>/WEB-INF/jsp/employee/expenses.jsp</result>
+        </action>
+
+        <action name="expense" class="com.portfolio.expense.web.action.employee.EmployeeExpenseDetailAction">
+            <result>/WEB-INF/jsp/employee/expense-detail.jsp</result>
+        </action>
+
+        <action name="expense-new" class="com.portfolio.expense.web.action.employee.SubmitExpenseAction" method="input">
+            <result name="input">/WEB-INF/jsp/employee/expense-form.jsp</result>
+        </action>
+
+        <!-- POST only (@HttpPost) + token; validation: SubmitExpenseAction-validation.xml + validate() -->
+        <action name="expense-submit" class="com.portfolio.expense.web.action.employee.SubmitExpenseAction">
+            <interceptor-ref name="employeeFormStack"/>
+            <result name="input">/WEB-INF/jsp/employee/expense-form.jsp</result>
+            <result type="redirectAction">expenses</result>
+        </action>
+    </package>
+
+    <!-- ===================== /manager (MANAGER role) ===================== -->
+    <package name="manager" namespace="/manager" extends="app-base">
+        <default-interceptor-ref name="managerStack"/>
+
+        <action name="dashboard" class="com.portfolio.expense.web.action.manager.ManagerDashboardAction">
+            <result>/WEB-INF/jsp/manager/dashboard.jsp</result>
+        </action>
+
+        <action name="expenses" class="com.portfolio.expense.web.action.manager.TeamExpensesAction">
+            <result>/WEB-INF/jsp/manager/expenses.jsp</result>
+        </action>
+
+        <action name="expense" class="com.portfolio.expense.web.action.manager.ManagerExpenseDetailAction">
+            <result>/WEB-INF/jsp/manager/expense-detail.jsp</result>
+        </action>
+
+        <!-- One action class, two mappings (method attribute). Success = PRG redirect to the detail page;
+             input (validation / business error) = re-render the detail page with errors. -->
+        <action name="approve" class="com.portfolio.expense.web.action.manager.ReviewExpenseAction" method="approve">
+            <interceptor-ref name="managerFormStack"/>
+            <result type="redirectAction">
+                <param name="actionName">expense</param>
+                <param name="id">${id}</param>
+            </result>
+            <result name="input">/WEB-INF/jsp/manager/expense-detail.jsp</result>
+        </action>
+
+        <action name="reject" class="com.portfolio.expense.web.action.manager.ReviewExpenseAction" method="reject">
+            <interceptor-ref name="managerFormStack"/>
+            <result type="redirectAction">
+                <param name="actionName">expense</param>
+                <param name="id">${id}</param>
+            </result>
+            <result name="input">/WEB-INF/jsp/manager/expense-detail.jsp</result>
+        </action>
+    </package>
+</struts>

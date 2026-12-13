@@ -1,0 +1,14 @@
+.kpi-card { transition: transform .15s ease, box-shadow .15s ease; }
+a .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important; }
+.kpi-card .display-6 { color: var(--bs-body-color); }
+.flash-list li span { display: inline; }
+.invalid-feedback li { list-style: none; }
+.invalid-feedback, ul.invalid-feedback { padding-left: 0; margin-bottom: 0; }
+.text-pre-wrap { white-space: pre-wrap; }
+.navbar-brand { letter-spacing: .2px; }
+table td a { text-decoration: none; }
+
+/* Keep nav items on one line and render flash lists inline next to the icon */
+.navbar .nav-link { white-space: nowrap; }
+.flash-list, .flash-list li { display: inline; margin: 0; padding: 0; list-style: none; }
+.navbar-brand { font-size: 1.1rem; }

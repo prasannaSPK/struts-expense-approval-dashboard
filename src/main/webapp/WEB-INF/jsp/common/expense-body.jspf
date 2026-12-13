@@ -1,0 +1,44 @@
+<%-- Shared expense detail + audit trail. Expects "expense" on the value stack. --%>
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h1 class="h5 m-0">Expense #<s:property value="expense.id"/> &middot; <s:property value="expense.title"/></h1>
+        <s:push value="expense"><%@ include file="status-badge.jspf" %></s:push>
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Employee</dt><dd class="col-sm-9"><s:property value="expense.employeeName"/></dd>
+            <dt class="col-sm-3">Category</dt><dd class="col-sm-9"><s:property value="expense.categoryLabel"/></dd>
+            <dt class="col-sm-3">Amount</dt><dd class="col-sm-9 fw-semibold"><s:property value="expense.amountDisplay"/></dd>
+            <dt class="col-sm-3">Expense date</dt><dd class="col-sm-9"><s:property value="expense.expenseDateDisplay"/></dd>
+            <dt class="col-sm-3">Submitted</dt><dd class="col-sm-9"><s:property value="expense.submittedAtDisplay"/></dd>
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9 text-pre-wrap"><s:if test="expense.description != null"><s:property value="expense.description"/></s:if><s:else><span class="text-muted">&mdash;</span></s:else></dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white"><h2 class="h6 m-0"><i class="bi bi-clock-history me-2"></i>Audit trail</h2></div>
+    <div class="card-body">
+        <ul class="timeline list-unstyled mb-0">
+            <li class="mb-3">
+                <span class="badge text-bg-secondary me-2">SUBMITTED</span>
+                by <strong><s:property value="expense.employeeName"/></strong> on <s:property value="expense.submittedAtDisplay"/>
+            </li>
+            <s:if test="expense.pending">
+                <li class="text-muted"><i class="bi bi-hourglass-split me-1"></i>Awaiting manager review.</li>
+            </s:if>
+            <s:else>
+                <li>
+                    <span class="badge text-bg-<s:property value='expense.statusBadgeClass'/> me-2"><s:property value="expense.status.name"/></span>
+                    by <strong><s:property value="expense.reviewedByName"/></strong> on <s:property value="expense.reviewedAtDisplay"/>
+                    <div class="mt-2 p-2 bg-light border rounded">
+                        <span class="text-muted small d-block">Review comment</span>
+                        <s:if test="expense.reviewComment != null"><s:property value="expense.reviewComment"/></s:if>
+                        <s:else><span class="text-muted">No comment</span></s:else>
+                    </div>
+                </li>
+            </s:else>
+        </ul>
+    </div>
+</div>
